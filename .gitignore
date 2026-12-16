@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.DS_Store
+.pytest_cache/
+.venv/
+build/
+dist/
+
+# Photos stay out of git
+*.jpg
+*.jpeg
+photos.csv
+_deleted/

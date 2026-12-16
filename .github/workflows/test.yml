@@ -1,0 +1,54 @@
+name: Test
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -r requirements-dev.txt
+      - run: python packaging/build.py
+      - uses: actions/upload-artifact@v4
+        with: { name: MerlinCapture, path: dist/*.zip, retention-days: 7 }
+  # Follows SETUP on a fresh Windows machine, in a folder with spaces, without any other Python.
+  windows-package:
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: MerlinCapture, path: zip }
+      - name: Unzip, start with the .bat and take a photo
+        shell: pwsh
+        run: |
+          $dir = "C:\Merlin test folder"
+          Expand-Archive (Get-Item zip\*.zip) $dir
+          $app = "$dir\MerlinCapture"
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          if (Get-Command python -ErrorAction SilentlyContinue) { throw "another Python is still reachable" }
+          Start-Process -FilePath "$app\Start on Windows.bat" -ArgumentList "--simulated-camera","--no-browser"
+          & "$app\windows\python.exe" packaging\smoke_test.py
+          if ($LASTEXITCODE) { Get-Content "$env:APPDATA\MerlinCapture\log.txt"; exit 1 }
+          # The real camera code must at least load and report that this machine has none.
+          & "$app\windows\python.exe" -c "from merlin_capture.camera import list_cameras; print('cameras:', list_cameras())"
+          exit $LASTEXITCODE

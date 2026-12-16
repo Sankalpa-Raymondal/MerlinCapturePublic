@@ -1,0 +1,5 @@
+# Exact versions, so that a later install behaves the same. Needs Python 3.12 or newer.
+numpy==2.5.5
+opencv-python-headless==4.14.0.94
+pillow==13.0.0
+cv2-enumerate-cameras==1.4.0 ; sys_platform == "win32"

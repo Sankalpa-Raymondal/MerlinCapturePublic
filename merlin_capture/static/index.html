@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merlin Capture</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Merlin Capture</h1>
+  <label class="camera-pick">Camera <select id="camera"></select></label>
+  <button id="clock" class="quiet" title="Clock details"></button>
+  <button id="openCheck" class="quiet">Check setup</button>
+</header>
+
+<main>
+  <section id="stage" aria-label="Live view">
+    <img id="live" alt="Live view from the camera" hidden>
+    <div id="cameraMessage" role="status"></div>
+    <span id="resolution"></span>
+    <button id="result" hidden>
+      <img alt="">
+      <span><strong>Saved</strong><span id="resultName"></span></span>
+    </button>
+  </section>
+
+  <form id="details" autocomplete="off">
+    <div class="field">
+      <label for="distance">Distance from the surface</label>
+      <div class="row">
+        <input id="distance" type="text" inputmode="decimal" placeholder="45">
+        <select id="unit" aria-label="Distance unit"><option>cm</option><option>m</option></select>
+      </div>
+      <p class="hint" id="distanceHint"></p>
+    </div>
+    <div class="field">
+      <label for="location">Location</label>
+      <input id="location" type="text" list="locations" maxlength="100" placeholder="Blk 123 Tampines">
+      <datalist id="locations"></datalist>
+    </div>
+    <div class="field">
+      <label for="gps">GPS <span class="optional">optional, paste from your phone's map</span></label>
+      <input id="gps" type="text" maxlength="80" placeholder="1.3413, 103.9638">
+    </div>
+    <div class="field">
+      <label for="notes">Notes <span class="optional">optional, kept for the next photo</span></label>
+      <input id="notes" type="text" maxlength="500">
+    </div>
+    <div class="field">
+      <label for="folder">Save folder</label>
+      <div class="row">
+        <input id="folder" type="text" spellcheck="false">
+        <button type="button" id="browse">Browse</button>
+      </div>
+    </div>
+    <p id="message" role="alert" hidden></p>
+    <button type="button" id="shoot">Take photo</button>
+    <p class="hint center">or press the space bar</p>
+  </form>
+</main>
+
+<section id="previous">
+  <h2>Previous photos <span id="count"></span></h2>
+  <p id="csvNote" role="status" hidden>photos.csv is open in another program. Your photos are saved. The list in photos.csv will be brought up to date after you close it.</p>
+  <div id="strip"></div>
+  <button id="more" hidden>Show older photos</button>
+</section>
+
+<dialog id="viewer" aria-label="Photo">
+  <div class="viewer-image"><img alt=""></div>
+  <div class="viewer-side">
+    <h2 id="viewerName"></h2>
+    <dl id="viewerDetails"></dl>
+    <div class="viewer-buttons">
+      <button id="newer">← Newer</button><button id="older">Older →</button>
+      <button id="zoom">Actual size</button><button id="closeViewer">Close</button>
+      <button id="delete" class="danger">Delete</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="confirm" class="small">
+  <p id="confirmText"></p>
+  <div class="buttons"><button id="confirmNo">Cancel</button><button id="confirmYes"></button></div>
+</dialog>
+
+<dialog id="browser" class="small">
+  <h2>Choose the save folder</h2>
+  <p id="browserPath"></p>
+  <p id="browserError" class="error" hidden></p>
+  <ul id="browserList"></ul>
+  <div class="row"><input id="newFolder" type="text" placeholder="New folder name" aria-label="New folder name"><button id="makeFolder">Create</button></div>
+  <div class="buttons"><button id="browserCancel">Cancel</button><button id="browserUse" class="primary">Use this folder</button></div>
+</dialog>
+
+<dialog id="check" class="small">
+  <h2>Setup check</h2>
+  <ul id="checkList"></ul>
+  <div class="buttons"><button id="closeCheck" class="primary">Done</button></div>
+</dialog>
+
+<dialog id="clockBox" class="small">
+  <h2>Clock</h2>
+  <p id="clockText"></p>
+  <div id="clockFix" hidden></div>
+  <div class="buttons"><button id="clockAgain">Check again</button><button id="closeClock" class="primary">Done</button></div>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
